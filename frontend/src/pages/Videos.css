@@ -1,0 +1,127 @@
+/* Videos Page Styles */
+.videos-page {
+  max-width: 1200px;
+}
+
+/* Upload Area */
+.upload-area {
+  padding: var(--spacing-2xl);
+  text-align: center;
+  border: 2px dashed var(--border-color);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-bottom: var(--spacing-xl);
+}
+
+.upload-area:hover {
+  border-color: var(--accent-primary);
+  background: rgba(99, 102, 241, 0.05);
+}
+
+.upload-area.drag-active {
+  border-color: var(--accent-primary);
+  background: rgba(99, 102, 241, 0.1);
+  transform: scale(1.02);
+}
+
+.upload-area.uploading {
+  cursor: default;
+  pointer-events: none;
+}
+
+.upload-icon {
+  font-size: 3rem;
+  margin-bottom: var(--spacing-md);
+}
+
+.upload-content p {
+  color: var(--text-secondary);
+}
+
+.upload-hint {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted) !important;
+  margin-top: var(--spacing-sm);
+}
+
+.upload-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.upload-progress .progress-bar {
+  width: 100%;
+  max-width: 300px;
+}
+
+/* Videos Table */
+.videos-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.videos-table th,
+.videos-table td {
+  padding: var(--spacing-md) var(--spacing-lg);
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.videos-table th {
+  background: var(--bg-tertiary);
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.videos-table tbody tr {
+  transition: background var(--transition-fast);
+}
+
+.videos-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.videos-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.filename-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.video-icon {
+  font-size: 1.2rem;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-2xl);
+}
+
+.empty-hint {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  margin-top: var(--spacing-sm);
+}
+
+/* Error Message */
+.error-message {
+  padding: var(--spacing-md);
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: var(--radius-md);
+  color: var(--error);
+  font-size: var(--font-size-sm);
+}

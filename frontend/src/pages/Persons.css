@@ -1,0 +1,114 @@
+/* Persons Page Styles */
+.persons-page {
+  max-width: 1400px;
+}
+
+/* Search Bar */
+.search-bar {
+  margin-bottom: var(--spacing-xl);
+}
+
+.search-input {
+  max-width: 400px;
+}
+
+/* Persons Grid */
+.persons-grid {
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.person-card {
+  display: block;
+  padding: var(--spacing-md);
+  transition: all var(--transition-fast);
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+}
+
+.person-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-primary);
+}
+
+.person-card:hover .delete-btn {
+  opacity: 1;
+}
+
+.person-thumbnail {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: var(--spacing-md);
+  background: var(--bg-tertiary);
+}
+
+.person-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.no-thumbnail {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: var(--text-muted);
+}
+
+.person-info {
+  text-align: center;
+}
+
+.person-name {
+  font-weight: 600;
+  margin-bottom: var(--spacing-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-stats {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-md);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.delete-btn {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-lg);
+}
+
+.page-info {
+  color: var(--text-secondary);
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-2xl);
+}
+
+.empty-hint {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  margin-top: var(--spacing-sm);
+}
