@@ -9,7 +9,7 @@ import os
 
 from app.config import get_settings
 from app.database import engine, Base
-from app.routers import auth_router, persons_router, videos_router, jobs_router, dashboard_router
+from app.routers import auth_router, persons_router, videos_router, jobs_router, dashboard_router, search_router
 
 settings = get_settings()
 
@@ -57,6 +57,7 @@ app.include_router(persons_router, prefix="/api")
 app.include_router(videos_router, prefix="/api")
 app.include_router(jobs_router, prefix="/api")
 app.include_router(dashboard_router, prefix="/api")
+app.include_router(search_router, prefix="/api")
 
 
 @app.get("/")

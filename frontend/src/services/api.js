@@ -80,3 +80,14 @@ export const jobsApi = {
   get: (id) => api.get(`/jobs/${id}`),
   getActiveCount: () => api.get('/jobs/active/count'),
 }
+
+// Search API
+export const searchApi = {
+  searchByImage: (file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return api.post('/search/image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+}

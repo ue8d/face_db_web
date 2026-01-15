@@ -26,6 +26,10 @@ function Layout({ children, onLogout }) {
             <span className="nav-icon">👥</span>
             人物一覧
           </NavLink>
+          <NavLink to="/search" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <span className="nav-icon">🔍</span>
+            画像検索
+          </NavLink>
           <NavLink to="/merge" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             <span className="nav-icon">🔗</span>
             人物統合
