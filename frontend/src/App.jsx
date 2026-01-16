@@ -7,6 +7,7 @@ import Persons from './pages/Persons'
 import PersonDetail from './pages/PersonDetail'
 import PersonMerge from './pages/PersonMerge'
 import ImageSearch from './pages/ImageSearch'
+import DeepFaceLab from './pages/DeepFaceLab'
 import Layout from './components/Layout'
 import { api, setAuthToken } from './services/api'
 
@@ -79,6 +80,7 @@ function App() {
                     <Route path="/persons/:id" element={<PersonDetail />} />
                     <Route path="/merge" element={<PersonMerge />} />
                     <Route path="/search" element={<ImageSearch />} />
+                    <Route path="/deepfacelab" element={<DeepFaceLab />} />
                   </Routes>
                 </Layout>
               : <Navigate to="/login" replace />
@@ -90,3 +92,4 @@ function App() {
 }
 
 export default App
+

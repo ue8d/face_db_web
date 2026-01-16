@@ -11,7 +11,11 @@ celery_app = Celery(
     "face_db_web",
     broker=settings.redis_url,
     backend=settings.redis_url,
-    include=["app.workers.video_processor"]
+    include=[
+        "app.workers.video_processor",
+        "app.workers.dfl_processor",
+        "app.workers.dfl_trainer",
+    ]
 )
 
 # Celery configuration

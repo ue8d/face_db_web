@@ -68,6 +68,13 @@ export const personsApi = {
     source_id: sourceId, 
     target_id: targetId 
   }),
+  getFaces: (personId) => api.get(`/persons/${personId}/faces`),
+  deleteFace: (personId, faceId) => api.delete(`/persons/${personId}/faces/${faceId}`),
+  setPrimaryFace: (personId, faceId) => api.post(`/persons/${personId}/faces/${faceId}/set-primary`),
+  registerEmbedding: (personId, faceId) => api.post(`/persons/${personId}/faces/${faceId}/register-embedding`),
+  bulkDeleteFaces: (personId, faceIds) => api.post(`/persons/${personId}/faces/bulk-delete`, { face_ids: faceIds }),
+  getAppearances: (personId) => api.get(`/persons/${personId}/appearances`),
+  deleteAppearance: (personId, appearanceId) => api.delete(`/persons/${personId}/appearances/${appearanceId}`),
 }
 
 // Jobs API
@@ -87,6 +94,98 @@ export const searchApi = {
     const formData = new FormData()
     formData.append('file', file)
     return api.post('/search/image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+}
+
+// DeepFaceLab API
+export const dflApi = {
+  // Face extraction
+  exportPersonFaces: (personId) => {
+    return api.get(`/dfl/persons/${personId}/export`, {
+      responseType: 'blob',
+    })
+  },
+  startExtraction: (videoId, personId) => {
+    return api.post('/dfl/extract', {
+      video_id: videoId,
+      person_id: personId,
+    })
+  },
+  listJobs: (statusFilter = null, limit = 50) => {
+    const params = { limit }
+    if (statusFilter) params.status_filter = statusFilter
+    return api.get('/dfl/jobs', { params })
+  },
+  getJob: (jobId) => api.get(`/dfl/jobs/${jobId}`),
+  downloadJob: (jobId) => {
+    return api.get(`/dfl/jobs/${jobId}/download`, {
+      responseType: 'blob',
+    })
+  },
+  deleteJob: (jobId) => api.delete(`/dfl/jobs/${jobId}`),
+  
+  // Model management
+  uploadModel: (file, name, description, modelType, onProgress) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('name', name)
+    if (description) formData.append('description', description)
+    formData.append('model_type', modelType || 'SAEHD')
+    return api.post('/dfl/models/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (progressEvent) => {
+        if (onProgress) {
+          const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+          onProgress(percent)
+        }
+      },
+    })
+  },
+  listModels: () => api.get('/dfl/models'),
+  getModel: (modelId) => api.get(`/dfl/models/${modelId}`),
+  downloadModel: (modelId) => {
+    return api.get(`/dfl/models/${modelId}/download`, {
+      responseType: 'blob',
+    })
+  },
+  deleteModel: (modelId) => api.delete(`/dfl/models/${modelId}`),
+  
+  // Training
+  startTraining: (modelId, srcPersonId, dstPersonId, batchSize = 8, targetIterations = 100000) => {
+    return api.post('/dfl/training/start', {
+      model_id: modelId,
+      src_person_id: srcPersonId,
+      dst_person_id: dstPersonId,
+      batch_size: batchSize,
+      target_iterations: targetIterations,
+    })
+  },
+  stopTraining: (jobId) => api.post(`/dfl/training/${jobId}/stop`),
+  listTrainingJobs: (statusFilter = null) => {
+    const params = {}
+    if (statusFilter) params.status_filter = statusFilter
+    return api.get('/dfl/training/jobs', { params })
+  },
+  getTrainingJob: (jobId) => api.get(`/dfl/training/${jobId}`),
+  getTrainingPreview: (jobId) => {
+    return api.get(`/dfl/training/${jobId}/preview`, {
+      responseType: 'blob',
+    })
+  },
+  deleteTrainingJob: (jobId) => api.delete(`/dfl/training/${jobId}`),
+  
+  // Create model from scratch
+  createModel: (name, description, modelType, resolution, faceType, architecture) => {
+    const formData = new FormData()
+    formData.append('name', name)
+    if (description) formData.append('description', description)
+    formData.append('model_type', modelType || 'SAEHD')
+    formData.append('resolution', resolution || 224)
+    formData.append('face_type', faceType || 'wf')
+    formData.append('architecture', architecture || 'df')
+    return api.post('/dfl/models/create', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
   },

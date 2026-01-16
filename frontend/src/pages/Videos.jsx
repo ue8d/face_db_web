@@ -189,6 +189,7 @@ function Videos() {
               <tr>
                 <th>ファイル名</th>
                 <th>長さ</th>
+                <th>登場人物</th>
                 <th>ステータス</th>
                 <th>アップロード日時</th>
                 <th>操作</th>
@@ -202,6 +203,26 @@ function Videos() {
                     {video.original_name}
                   </td>
                   <td>{formatDuration(video.duration_seconds)}</td>
+                  <td className="cast-cell">
+                    {video.cast && video.cast.length > 0 ? (
+                      <div className="cast-list">
+                        {video.cast.slice(0, 5).map((member) => (
+                          <div key={member.person_id} className="cast-member" title={member.person_name}>
+                            {member.thumbnail_path ? (
+                              <img src={member.thumbnail_path} alt={member.person_name} />
+                            ) : (
+                              <div className="cast-placeholder">👤</div>
+                            )}
+                          </div>
+                        ))}
+                        {video.cast.length > 5 && (
+                          <span className="cast-more">+{video.cast.length - 5}</span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="no-cast">-</span>
+                    )}
+                  </td>
                   <td>{getStatusBadge(video.status)}</td>
                   <td>{formatDate(video.uploaded_at)}</td>
                   <td>

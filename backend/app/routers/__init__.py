@@ -7,6 +7,7 @@ from app.routers.videos import router as videos_router
 from app.routers.jobs import router as jobs_router
 from app.routers.dashboard import router as dashboard_router
 from app.routers.search import router as search_router
+from app.routers.dfl import router as dfl_router
 
 __all__ = [
     "auth_router",
@@ -15,5 +16,5 @@ __all__ = [
     "jobs_router",
     "dashboard_router",
     "search_router",
+    "dfl_router",
 ]
-

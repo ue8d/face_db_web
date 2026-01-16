@@ -11,7 +11,7 @@ import numpy as np
 
 from app.workers.celery_app import celery_app
 from app.database import SessionLocal
-from app.models import Video, Person, FaceEmbedding, VideoAppearance, ProcessingJob
+from app.models import Video, Person, FaceEmbedding, VideoAppearance, ProcessingJob, AlignedFace
 from app.services.face_recognition import get_face_service
 from app.config import get_settings
 
@@ -37,6 +37,52 @@ def save_face_image(face_image: np.ndarray, person_id: int) -> str:
     filename = f"{person_id}_{uuid.uuid4().hex[:8]}.jpg"
     filepath = os.path.join(settings.faces_dir, filename)
     cv2.imwrite(filepath, face_image)
+    return filepath
+
+
+def save_aligned_face(db, face_image: np.ndarray, person_id: int, video_id: int, embedding: np.ndarray = None) -> str:
+    """
+    Save aligned face image (512x512) for unified face database.
+    Both FaceDB and DFL can use these images.
+    Also stores the embedding for later use in recognition.
+    """
+    from app.services.face_recognition import get_face_service
+    
+    # Create aligned faces directory
+    aligned_dir = os.path.join(settings.faces_dir, "aligned")
+    os.makedirs(aligned_dir, exist_ok=True)
+    
+    # Resize to 512x512 for DFL compatibility
+    aligned_image = cv2.resize(face_image, (512, 512), interpolation=cv2.INTER_LANCZOS4)
+    
+    # Save image
+    filename = f"{person_id}_{uuid.uuid4().hex[:8]}_aligned.png"
+    filepath = os.path.join(aligned_dir, filename)
+    cv2.imwrite(filepath, aligned_image)
+    
+    # Calculate simple quality score (based on Laplacian variance)
+    gray = cv2.cvtColor(aligned_image, cv2.COLOR_BGR2GRAY)
+    quality_score = cv2.Laplacian(gray, cv2.CV_64F).var() / 1000.0
+    quality_score = min(1.0, max(0.0, quality_score))  # Normalize to 0-1
+    
+    # Convert embedding to bytes if provided
+    embedding_bytes = None
+    if embedding is not None:
+        face_service = get_face_service()
+        embedding_bytes = face_service.embedding_to_bytes(embedding)
+    
+    # Register in AlignedFace table
+    aligned_face = AlignedFace(
+        person_id=person_id,
+        image_path=filepath,
+        embedding=embedding_bytes,
+        source_type="video",
+        source_id=video_id,
+        quality_score=quality_score,
+        is_primary=0
+    )
+    db.add(aligned_face)
+    
     return filepath
 
 
@@ -96,7 +142,32 @@ def process_video_task(self, video_id: int):
         
         fps = cap.get(cv2.CAP_PROP_FPS)
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-        frame_interval = int(fps * settings.frame_sample_interval)
+        
+        # Auto-adjust sample interval based on video duration
+        # Target: ~100-500 frames extracted per video
+        TARGET_FRAMES_MIN = 100
+        TARGET_FRAMES_MAX = 500
+        
+        if duration <= 0:
+            # Fallback to default
+            sample_interval = settings.frame_sample_interval
+        elif duration <= 30:
+            # Short video (≤30s): sample every 0.3 seconds (high frequency)
+            sample_interval = 0.3
+        elif duration <= 120:
+            # Medium video (30s-2min): sample every 0.5 seconds
+            sample_interval = 0.5
+        elif duration <= 300:
+            # Long video (2-5min): sample every 1 second
+            sample_interval = 1.0
+        elif duration <= 600:
+            # Very long video (5-10min): sample every 2 seconds
+            sample_interval = 2.0
+        else:
+            # Extra long video (>10min): calculate to get ~300 frames
+            sample_interval = duration / 300.0
+        
+        frame_interval = int(fps * sample_interval)
         
         if frame_interval < 1:
             frame_interval = 1
@@ -106,6 +177,7 @@ def process_video_task(self, video_id: int):
         frame_number = 0
         processed_frames = 0
         total_frames_to_process = total_frames // frame_interval
+
         
         while True:
             ret, frame = cap.read()
@@ -155,7 +227,11 @@ def process_video_task(self, video_id: int):
                         
                         similarity = 1.0
                     
-                    # Record appearance if not already detected in this video
+                    # Always save aligned face for every detected frame (for DFL training)
+                    # This creates multiple face images per person from different angles/expressions
+                    save_aligned_face(db, face_image, person_id, video_id, embedding)
+                    
+                    # Record video appearance only once per person per video
                     if person_id not in detected_persons:
                         detected_persons.add(person_id)
                         
@@ -169,7 +245,8 @@ def process_video_task(self, video_id: int):
                             face_image_path=face_path
                         )
                         db.add(appearance)
-                        db.commit()
+                        
+                    db.commit()
                 
                 # Update progress
                 processed_frames += 1

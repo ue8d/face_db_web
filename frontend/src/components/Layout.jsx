@@ -34,6 +34,10 @@ function Layout({ children, onLogout }) {
             <span className="nav-icon">🔗</span>
             人物統合
           </NavLink>
+          <NavLink to="/deepfacelab" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <span className="nav-icon">🎭</span>
+            DeepFaceLab
+          </NavLink>
         </nav>
         
         <div className="sidebar-footer">

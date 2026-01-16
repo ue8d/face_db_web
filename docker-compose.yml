@@ -35,6 +35,7 @@ services:
       - APP_PASSWORD=${APP_PASSWORD}
       - FACE_SIMILARITY_THRESHOLD=${FACE_SIMILARITY_THRESHOLD:-0.6}
       - FRAME_SAMPLE_INTERVAL=${FRAME_SAMPLE_INTERVAL:-1.0}
+      - DFL_PRETRAINED_MODEL_URL=${DFL_PRETRAINED_MODEL_URL:-}
     depends_on:
       - postgres
       - redis
@@ -53,7 +54,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    command: celery -A app.workers.celery_app worker --loglevel=info
+    command: celery -A app.workers.celery_app worker --loglevel=info --pool=solo
     volumes:
       - ./backend:/app
       - ./data:/data
@@ -63,6 +64,7 @@ services:
       - SECRET_KEY=${SECRET_KEY}
       - FACE_SIMILARITY_THRESHOLD=${FACE_SIMILARITY_THRESHOLD:-0.6}
       - FRAME_SAMPLE_INTERVAL=${FRAME_SAMPLE_INTERVAL:-1.0}
+      - DFL_PRETRAINED_MODEL_URL=${DFL_PRETRAINED_MODEL_URL:-}
     depends_on:
       - postgres
       - redis

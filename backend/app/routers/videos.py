@@ -28,7 +28,10 @@ async def list_videos(
     db: Session = Depends(get_db),
     authenticated: bool = Depends(verify_token),
 ):
-    """List all videos with pagination."""
+    """List all videos with pagination and cast information."""
+    from app.models import VideoAppearance, Person
+    from app.schemas import VideoCastMember
+    
     query = db.query(Video)
     
     if status_filter:
@@ -39,8 +42,48 @@ async def list_videos(
         (page - 1) * page_size
     ).limit(page_size).all()
     
+    # Build response with cast info
+    video_responses = []
+    for video in videos:
+        # Get cast members for this video
+        appearances = db.query(VideoAppearance).filter(
+            VideoAppearance.video_id == video.id
+        ).all()
+        
+        cast = []
+        seen_person_ids = set()
+        for app in appearances:
+            if app.person_id in seen_person_ids:
+                continue
+            seen_person_ids.add(app.person_id)
+            
+            person = db.query(Person).filter(Person.id == app.person_id).first()
+            if person:
+                thumbnail = None
+                if person.thumbnail_path:
+                    # Convert to URL path
+                    thumbnail = f"/api/faces/{os.path.basename(person.thumbnail_path)}"
+                cast.append(VideoCastMember(
+                    person_id=person.id,
+                    person_name=person.name,
+                    thumbnail_path=thumbnail,
+                    confidence=app.confidence
+                ))
+        
+        video_responses.append({
+            "id": video.id,
+            "original_name": video.original_name,
+            "filename": video.filename,
+            "file_path": video.file_path,
+            "duration_seconds": video.duration_seconds,
+            "status": video.status,
+            "uploaded_at": video.uploaded_at,
+            "processed_at": video.processed_at,
+            "cast": cast
+        })
+    
     return VideoListResponse(
-        items=[VideoResponse.model_validate(v) for v in videos],
+        items=video_responses,
         total=total,
         page=page,
         page_size=page_size,

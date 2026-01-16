@@ -125,3 +125,54 @@
   color: var(--error);
   font-size: var(--font-size-sm);
 }
+
+/* Cast (Appearing Persons) */
+.cast-cell {
+  min-width: 120px;
+}
+
+.cast-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cast-member {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--bg-tertiary);
+  transition: transform var(--transition-fast);
+}
+
+.cast-member:hover {
+  transform: scale(1.2);
+  z-index: 10;
+}
+
+.cast-member img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cast-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  font-size: 14px;
+}
+
+.cast-more {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.no-cast {
+  color: var(--text-muted);
+}

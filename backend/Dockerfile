@@ -18,6 +18,7 @@ RUN apt-get update && apt-get install -y \
     libxrender-dev \
     libgomp1 \
     ffmpeg \
+    git \
     && rm -rf /var/lib/apt/lists/*
 
 # Set python3.10 as default
@@ -34,11 +35,31 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
+# Install TensorFlow and DFL dependencies
+RUN pip install --no-cache-dir \
+    tensorflow==2.15.0 \
+    tqdm \
+    numexpr \
+    ffmpeg-python \
+    scikit-image \
+    colorama
+
+# Clone DeepFaceLab repository
+RUN git clone --depth 1 https://github.com/iperov/DeepFaceLab.git /opt/DeepFaceLab
+
+# Install DFL's requirements if they exist
+RUN if [ -f /opt/DeepFaceLab/requirements.txt ]; then \
+        pip install --no-cache-dir -r /opt/DeepFaceLab/requirements.txt || true; \
+    fi
+
+# Add DFL to Python path
+ENV PYTHONPATH="${PYTHONPATH}:/opt/DeepFaceLab"
+
 # Copy application code
 COPY . .
 
 # Create data directories
-RUN mkdir -p /data/videos /data/faces /data/models
+RUN mkdir -p /data/videos /data/faces /data/models /data/dfl_workspaces /data/dfl_exports /data/dfl_models
 
 # Expose port
 EXPOSE 8000

@@ -30,6 +30,8 @@ passlib[bcrypt]==1.7.4
 insightface==0.7.3
 onnxruntime-gpu==1.17.0
 numpy==1.26.3
+onnx==1.15.0
+ml_dtypes==0.3.2
 
 # ===========================================
 # Video Processing
