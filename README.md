@@ -301,5 +301,25 @@ docker-compose logs backend
 
 ## ライセンス
 
-MIT License
+本プロジェクト自体は [MIT License](LICENSE) の下で公開されています。
 
+### 使用ライブラリとライセンス
+
+本プロジェクトは以下の素晴らしいオープンソースプロジェクトを使用しています。
+
+#### バックエンド (Python)
+- **[DeepFaceLab](https://github.com/iperov/DeepFaceLab)**: GPL-3.0 License
+- **[InsightFace](https://github.com/deepinsight/insightface)**: MIT License
+- **[FastAPI](https://fastapi.tiangolo.com/)**: MIT License
+- **[SQLAlchemy](https://www.sqlalchemy.org/)**: MIT License
+- **[OpenCV](https://opencv.org/)**: Apache License 2.0
+- **[Celery](https://docs.celeryq.dev/)**: BSD License
+- **[Redis](https://redis.io/)**: MIT License
+
+#### フロントエンド
+- **[React](https://react.dev/)**: MIT License
+- **[Vite](https://vitejs.dev/)**: MIT License
+- **[TailwindCSS](https://tailwindcss.com/)**: MIT License
+- **[Axios](https://axios-http.com/)**: MIT License
+
+各ライブラリの権利はそれぞれの作者に帰属します。詳細なライセンス条件については各プロジェクトのドキュメントを参照してください。
